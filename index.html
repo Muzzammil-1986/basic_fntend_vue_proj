@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Le Bistro | Fine Dining</title>
+
+    <!-- Vue 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+
+    <!-- External CSS -->
+    <link rel="stylesheet" href="index.css" />
+</head>
+
+<body>
+
+    <div id="app">
+        <!-- ===== NAVBAR ===== -->
+        <header class="navbar" :class="{ scrolled: scrolled }">
+            <div class="container">
+                <a href="#" class="logo"><i class="fas fa-utensils"></i>Le Bistro</a>
+                <button class="nav-toggle" @click="navOpen = !navOpen" aria-label="Toggle menu">
+                    <i :class="navOpen ? 'fas fa-times' : 'fas fa-bars'"></i>
+                </button>
+                <nav class="nav-links" :class="{ open: navOpen }">
+                    <a href="#hero" @click="navOpen = false">Home</a>
+                    <a href="#about" @click="navOpen = false">About</a>
+                    <a href="#menu" @click="navOpen = false">Menu</a>
+                    <a href="#gallery" @click="navOpen = false">Gallery</a>
+                    <a href="#reservation" @click="navOpen = false">Reservation</a>
+                    <a href="#contact" @click="navOpen = false">Contact</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- ===== HERO ===== -->
+        <section id="hero" class="hero">
+            <div class="hero-content">
+                <div class="hero-badge"><i class="fas fa-star"></i> Since 1998</div>
+                <h1>Where Every Meal<br>is a <span>Masterpiece</span></h1>
+                <p>Experience the finest culinary creations crafted with passion, tradition, and the freshest
+                    ingredients from around the world.</p>
+                <div class="btn-group">
+                    <a href="#menu" class="btn btn-primary"><i class="fas fa-book-open"></i> Explore Menu</a>
+                    <a href="#reservation" class="btn btn-outline"><i class="fas fa-calendar-check"></i> Reserve a
+                        Table</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== ABOUT ===== -->
+        <section id="about" class="about">
+            <div class="container">
+                <div class="about-grid">
+                    <div class="about-image">
+                        <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=80"
+                            alt="Restaurant interior" loading="lazy" />
+                    </div>
+                    <div class="about-text">
+                        <h2>Where Passion Meets <span>Perfection</span></h2>
+                        <p>Nestled in the heart of the city, Le Bistro brings together time-honored recipes and modern
+                            culinary innovation. Our award-winning chefs craft each dish with locally-sourced
+                            ingredients, creating an unforgettable dining experience.</p>
+                        <p>From intimate dinners to celebratory feasts, every visit is a journey through flavor,
+                            texture, and artistry.</p>
+                        <div class="about-features">
+                            <div class="about-feature"><i class="fas fa-leaf"></i> Fresh Ingredients</div>
+                            <div class="about-feature"><i class="fas fa-wine-glass-alt"></i> Curated Wines</div>
+                            <div class="about-feature"><i class="fas fa-medal"></i> Award-Winning</div>
+                            <div class="about-feature"><i class="fas fa-home"></i> Cozy Ambiance</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== MENU ===== -->
+        <section id="menu" class="menu">
+            <div class="container">
+                <h2 class="section-title">Our Menu</h2>
+                <p class="section-subtitle">Crafted with passion, served with pride</p>
+
+                <div class="menu-tabs">
+                    <button v-for="cat in categories" :key="cat" class="menu-tab"
+                        :class="{ active: activeCategory === cat }" @click="activeCategory = cat">
+                        <i :class="categoryIcon(cat)"></i> {{ cat }}
+                    </button>
+                </div>
+
+                <transition name="fade" mode="out-in">
+                    <div class="menu-grid" :key="activeCategory">
+                        <div class="menu-card" v-for="(item, idx) in filteredItems" :key="idx">
+                            <div class="menu-card-icon"><i :class="item.icon"></i></div>
+                            <div class="menu-card-body">
+                                <div class="menu-card-header">
+                                    <h4>{{ item.name }}</h4>
+                                    <span class="price">${{ item.price }}</span>
+                                </div>
+                                <p>{{ item.desc }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </transition>
+            </div>
+        </section>
+
+        <!-- ===== GALLERY ===== -->
+        <section id="gallery" class="gallery">
+            <div class="container">
+                <h2 class="section-title">Our Gallery</h2>
+                <p class="section-subtitle">A visual taste of Le Bistro</p>
+                <div class="gallery-grid">
+                    <div class="gallery-item" v-for="img in gallery" :key="img.src">
+                        <img :src="img.src" :alt="img.label" loading="lazy" />
+                        <div class="overlay">
+                            <h4>{{ img.label }}</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== TESTIMONIALS ===== -->
+        <section class="testimonials">
+            <div class="container">
+                <h2 class="section-title">What Our Guests Say</h2>
+                <p class="section-subtitle">Real reviews from real food lovers</p>
+                <div class="testimonial-grid">
+                    <div class="testimonial-card" v-for="t in testimonials" :key="t.name">
+                        <div class="stars">
+                            <i v-for="i in t.rating" :key="i" class="fas fa-star"></i>
+                            <i v-for="i in (5 - t.rating)" :key="'e'+i" class="far fa-star"></i>
+                        </div>
+                        <p>"{{ t.text }}"</p>
+                        <div class="author">
+                            <img :src="t.avatar" :alt="t.name" />
+                            <div>
+                                <h5>{{ t.name }}</h5>
+                                <span>{{ t.role }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== RESERVATION ===== -->
+        <section id="reservation" class="reservation">
+            <div class="container">
+                <h2 class="section-title">Make a Reservation</h2>
+                <p class="section-subtitle">Book your table and savor the experience</p>
+
+                <form v-if="!reserved" class="res-form" @submit.prevent="handleReserve">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Name</label>
+                        <input type="text" v-model="form.name" placeholder="Your name" required />
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> Email</label>
+                        <input type="email" v-model="form.email" placeholder="you@example.com" required />
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar-day"></i> Date</label>
+                        <input type="date" v-model="form.date" required />
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-clock"></i> Time</label>
+                        <select v-model="form.time" required>
+                            <option value="">Select time</option>
+                            <option v-for="t in timeSlots" :key="t" :value="t">{{ t }}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-users"></i> Guests</label>
+                        <select v-model="form.guests" required>
+                            <option value="">Guests</option>
+                            <option v-for="n in 8" :key="n" :value="n">{{ n }} {{ n === 1 ? 'Guest' : 'Guests' }}
+                            </option>
+                            <option value="8+">8+</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-phone"></i> Phone</label>
+                        <input type="tel" v-model="form.phone" placeholder="+1 234 567 8900" required />
+                    </div>
+                    <div class="form-group full">
+                        <label><i class="fas fa-comment"></i> Special Requests</label>
+                        <textarea v-model="form.requests"
+                            placeholder="Allergies, celebrations, seating preferences..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-check-circle"></i> Confirm
+                        Reservation</button>
+                </form>
+
+                <div v-else class="success-msg">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>Reservation Confirmed!</h3>
+                    <p>Thank you, {{ reserved.name }}! We've sent a confirmation to {{ reserved.email }}.<br>We look
+                        forward to welcoming you on {{ reserved.date }} at {{ reserved.time }}.</p>
+                    <button class="btn btn-primary" style="margin-top:20px" @click="resetForm"><i
+                            class="fas fa-redo"></i> Book Another</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== FOOTER ===== -->
+        <footer id="contact" class="footer">
+            <div class="container">
+                <div class="footer-grid">
+                    <div class="footer-brand">
+                        <h3><i class="fas fa-utensils"></i> Le Bistro</h3>
+                        <p>Where culinary artistry meets unforgettable moments. Join us for a dining experience like no
+                            other.</p>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Quick Links</h4>
+                        <ul>
+                            <li><a href="#hero"><i class="fas fa-chevron-right"></i> Home</a></li>
+                            <li><a href="#about"><i class="fas fa-chevron-right"></i> About</a></li>
+                            <li><a href="#menu"><i class="fas fa-chevron-right"></i> Menu</a></li>
+                            <li><a href="#reservation"><i class="fas fa-chevron-right"></i> Reservation</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Hours</h4>
+                        <ul>
+                            <li><i class="fas fa-clock"></i> Mon–Fri: 11AM – 10PM</li>
+                            <li><i class="fas fa-clock"></i> Sat: 10AM – 11PM</li>
+                            <li><i class="fas fa-clock"></i> Sun: 10AM – 9PM</li>
+                        </ul>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Contact</h4>
+                        <ul>
+                            <li><i class="fas fa-map-marker-alt"></i> 123 Gourmet St, NYC</li>
+                            <li><i class="fas fa-phone"></i> (555) 123-4567</li>
+                            <li><i class="fas fa-envelope"></i> hello@lebistro.com</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <span>&copy; 2026 Le Bistro. All rights reserved.</span>
+                    <div class="footer-socials">
+                        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" aria-label="Yelp"><i class="fab fa-yelp"></i></a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- External JavaScript (Vue logic) -->
+    <script src="index.js"></script>
+</body>
+
+</html>
